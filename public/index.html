@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preguntas en vivo</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <main class="movil">
+    <div class="marca">Preguntas en vivo</div>
+
+    <section id="esperando" class="espera">
+      <strong>Gracias por estar aquí</strong>
+      Espera la próxima pregunta. Aparecerá aquí sola, no necesitas recargar.
+    </section>
+
+    <form id="formulario" class="oculto" autocomplete="off">
+      <div class="num" id="num"></div>
+      <h1 id="pregunta"></h1>
+
+      <div id="bloque-votos" class="oculto">
+        <div class="votos" role="group" aria-label="Tu voto">
+          <button type="button" data-voto="si" aria-pressed="false">SÍ</button>
+          <button type="button" data-voto="no" aria-pressed="false">NO</button>
+        </div>
+        <p class="etiqueta">¿Por qué? (razón corta, opcional)</p>
+      </div>
+
+      <textarea id="texto" maxlength="140" placeholder="Escribe tu respuesta…" aria-label="Tu respuesta"></textarea>
+      <div class="contador" id="contador">0 / 140</div>
+      <button class="enviar" id="enviar" type="submit">Enviar</button>
+      <div id="aviso" class="aviso oculto" role="status"></div>
+    </form>
+
+    <div class="pie">Anónimo: no pedimos nombre ni correo.</div>
+  </main>
+  <script src="/audiencia.js"></script>
+</body>
+</html>

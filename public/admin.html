@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin · Preguntas en vivo</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <main class="admin">
+    <h1>Admin · Preguntas en vivo</h1>
+    <div class="estado" id="estado"></div>
+
+    <h2>Pregunta activa</h2>
+    <div class="lista-preguntas" id="preguntas"></div>
+    <div class="fila" style="margin-top:8px">
+      <button class="btn" id="ninguna">Ocultar pregunta (portada)</button>
+    </div>
+
+    <h2>URL pública del QR</h2>
+    <div class="fila">
+      <input type="url" id="url" placeholder="https://algo.trycloudflare.com">
+      <button class="btn primario" id="guardar-url">Guardar</button>
+    </div>
+    <div class="ayuda">Si la dejas vacía, el QR usa la dirección desde donde se abrió /pantalla. Se completa sola cuando alguien entra por el túnel.</div>
+
+    <h2>Respuestas</h2>
+    <div class="fila" style="margin-bottom:10px">
+      <a class="btn" id="exp-csv">Descargar CSV</a>
+      <a class="btn" id="exp-json">Descargar JSON</a>
+      <a class="btn" href="/pantalla" target="_blank">Abrir pantalla</a>
+      <button class="btn peligro" id="borrar">Borrar todo</button>
+    </div>
+    <div id="respuestas"></div>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

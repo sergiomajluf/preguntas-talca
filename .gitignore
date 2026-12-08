@@ -1,0 +1,4 @@
+node_modules/
+respuestas.jsonl
+*.log
+.DS_Store

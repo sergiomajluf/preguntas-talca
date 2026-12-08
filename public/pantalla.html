@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pantalla · Preguntas en vivo</title>
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <div class="proyector">
+    <aside class="lado">
+      <div class="llamado">Escanea y responde</div>
+      <div class="qr"><img id="qr" alt="Código QR para responder"></div>
+      <div class="url" id="url"></div>
+      <div class="total" id="total"></div>
+    </aside>
+
+    <main class="principal">
+      <section id="portada" class="portada">
+        <h1>Preguntas en vivo</h1>
+        <p>Escanea el código con la cámara de tu celular. Sin registro, anónimo.</p>
+      </section>
+
+      <section id="vivo" class="oculto" style="display:flex;flex-direction:column;flex:1;min-height:0">
+        <div class="num" id="num"></div>
+        <h1 id="pregunta"></h1>
+        <div id="marcador" class="oculto">
+          <div class="marcador">
+            <div class="caja si"><span class="rotulo">SÍ</span><span class="cifra" id="si">0</span></div>
+            <div class="caja no"><span class="rotulo">NO</span><span class="cifra" id="no">0</span></div>
+          </div>
+          <div class="barra"><div id="barra" style="width:50%"></div></div>
+        </div>
+        <div class="tarjetas" id="tarjetas"></div>
+        <div class="vacio oculto" id="vacio">Esperando las primeras respuestas…</div>
+      </section>
+    </main>
+  </div>
+  <script src="/pantalla.js"></script>
+</body>
+</html>
