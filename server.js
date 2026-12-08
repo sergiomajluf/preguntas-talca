@@ -269,6 +269,15 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
+servidor.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`\nEl puerto ${PORT} ya está en uso (¿quedó otro "npm start" abierto?).`);
+    console.error(`Ciérralo, o usa otro puerto:  PORT=${PORT + 1} npm start\n`);
+    process.exit(1);
+  }
+  throw err;
+});
+
 servidor.listen(PORT, () => {
   console.log(`\nPreguntas en vivo corriendo en el puerto ${PORT}`);
   console.log(`  Audiencia: http://localhost:${PORT}/`);
