@@ -1,0 +1,17 @@
+# Render Blueprint: crea el servicio web con un clic.
+# Render → New → Blueprint → elige este repositorio.
+services:
+  - type: web
+    name: preguntas-talca
+    runtime: node
+    plan: starter        # sin pausa por inactividad; el plan free se duerme y pierde el estado al reiniciar
+    region: virginia
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /pantalla
+    autoDeploy: false    # que un push no reinicie el servidor en plena charla
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ADMIN_KEY
+        sync: false      # Render la pide al crear el servicio: usa solo letras y números

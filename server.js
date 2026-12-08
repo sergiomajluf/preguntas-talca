@@ -28,7 +28,8 @@ const PUBLIC = path.join(__dirname, 'public');
 const RUTA_ARCHIVO = path.resolve(__dirname, ARCHIVO);
 
 // ── Estado en memoria, reconstruido desde respuestas.jsonl al arrancar ──────
-const estado = { activa: null, respuestas: [], urlPublica: process.env.PUBLIC_URL || '' };
+// En Render, RENDER_EXTERNAL_URL trae la dirección pública del servicio.
+const estado = { activa: null, respuestas: [], urlPublica: process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '' };
 
 function aplicar(ev) {
   switch (ev.tipo) {

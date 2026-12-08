@@ -12,9 +12,9 @@ const ARCHIVO = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'preguntas-')), 
 const K = '?k=talca';
 let srv;
 
-function arrancar() {
+function arrancar(extra = {}) {
   return new Promise((resolve, reject) => {
-    srv = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, PORT, ARCHIVO_RESPUESTAS: ARCHIVO, PUBLIC_URL: '' } });
+    srv = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: { ...process.env, PORT, ARCHIVO_RESPUESTAS: ARCHIVO, PUBLIC_URL: '', RENDER_EXTERNAL_URL: '', ...extra } });
     srv.stdout.on('data', (d) => { if (String(d).includes('corriendo')) resolve(); });
     srv.stderr.on('data', (d) => process.stderr.write(d));
     srv.on('exit', (c) => reject(new Error('el servidor terminó: ' + c)));
@@ -159,6 +159,13 @@ prueba('QR en SVG; la visita por el túnel fija la URL pública', async () => {
   assert.match(await qr.text(), /^<svg/);
   r = await api('/destino?red=local');
   assert.match(r.cuerpo.destino, new RegExp(`^http://[\\d.]+|localhost:${PORT}/$`));
+});
+
+prueba('en Render el QR usa RENDER_EXTERNAL_URL', async () => {
+  await detener();
+  await arrancar({ RENDER_EXTERNAL_URL: 'https://preguntas-talca.onrender.com' });
+  const r = await api('/destino');
+  assert.equal(r.cuerpo.destino, 'https://preguntas-talca.onrender.com/');
 });
 
 prueba('reinicio: las respuestas se recuperan desde respuestas.jsonl', async () => {

@@ -19,7 +19,24 @@ npm start
 
 Queda en `http://localhost:3000`. La terminal muestra también la dirección en la red local.
 
-## Ponerlo en internet con Cloudflare Tunnel
+## Publicar en internet con Render (recomendado)
+
+Queda en una dirección fija, sin depender del notebook ni de un túnel. Puedes imprimir el QR con anticipación.
+
+1. Entra a [render.com](https://render.com) con tu cuenta de GitHub.
+2. **New → Blueprint** y elige el repositorio `preguntas-talca`. Render lee `render.yaml` y arma el servicio.
+3. Te pide `ADMIN_KEY`: escribe una clave **solo con letras y números** (por ejemplo `talca2026xyz`). Es la que va en `/admin?k=...`.
+4. Confirma el plan **Starter** (pagado, sin pausa) y espera que diga *Live* (2 a 3 minutos).
+5. Abre `https://preguntas-talca.onrender.com/pantalla` (la dirección exacta aparece arriba en Render). El QR ya apunta ahí.
+6. Prueba desde tu celular con datos móviles y entra a `/admin?k=TU_CLAVE`.
+
+Cuidados:
+- **No uses el plan Free para la charla.** Se duerme tras un rato sin visitas y, al reiniciarse, pierde la pregunta activa y las respuestas.
+- **El disco de Render no es permanente.** Después de la charla, descarga el CSV o el JSON desde `/admin`.
+- **No hagas deploys durante la charla.** `autoDeploy` está apagado: un push no reinicia el servidor. Para publicar cambios, usa *Manual Deploy* en Render, antes de empezar.
+- Después de la charla puedes suspender o borrar el servicio para no seguir pagando.
+
+## Plan alternativo: notebook + Cloudflare Tunnel
 
 1. Instala cloudflared una vez: `brew install cloudflared` (Mac).
 2. Con el servidor corriendo, en otra terminal:
@@ -57,7 +74,7 @@ Queda en `http://localhost:3000`. La terminal muestra también la dirección en 
 - **Variables de entorno (opcionales):**
   - `PORT`: puerto (por defecto `3000`).
   - `ADMIN_KEY`: clave del admin (por defecto `talca`). Cámbiala si la URL va a circular.
-  - `PUBLIC_URL`: URL fija para el QR.
+  - `PUBLIC_URL`: URL fija para el QR. En Render no hace falta: usa `RENDER_EXTERNAL_URL`, que Render define solo.
   - `ARCHIVO_RESPUESTAS`: dónde guardar el historial (por defecto `respuestas.jsonl`).
 
 ## Prueba antes de la charla
