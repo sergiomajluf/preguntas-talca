@@ -69,9 +69,18 @@
       return t;
     });
     cont.replaceChildren(...hijos);
+    recortar();
     vistas = ids;
     $('vacio').classList.toggle('oculto', e.respuestas.length > 0);
   }
+
+  // Oculta las tarjetas que no caben completas (las más antiguas, al final).
+  function recortar() {
+    const cont = $('tarjetas');
+    const limite = cont.getBoundingClientRect().bottom;
+    for (const t of cont.children) t.style.visibility = t.getBoundingClientRect().bottom > limite + 1 ? 'hidden' : '';
+  }
+  window.addEventListener('resize', recortar);
 
   const fuente = new EventSource('/eventos');
   fuente.onmessage = (ev) => pintar(JSON.parse(ev.data));
