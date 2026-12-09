@@ -48,7 +48,7 @@ Desde `/admin` activas la pregunta. En cada celular aparece con un campo de hast
 
 ### 3. Las respuestas aparecen en el proyector
 
-Tarjetas grandes, las más nuevas primero, legibles desde el fondo de la sala. Con más de 6 respuestas la pantalla pasa a tres columnas, y solo muestra las tarjetas que caben completas (entre 6 y 12, según el largo). El contador de la izquierda siempre muestra el total real.
+Tarjetas grandes, las más nuevas primero, legibles desde el fondo de la sala. Se acomodan como un muro tipo masonry: cada tarjeta va a la columna más corta, así las cajas encajan según su alto sin dejar huecos. Con más de 6 respuestas pasa de dos a tres columnas, y solo muestra las tarjetas que caben completas (entre 9 y 14, según el largo). El contador de la izquierda siempre muestra el total real.
 
 ![Proyector mostrando las respuestas de la pregunta 1](docs/img/pantalla-2-respuestas.png)
 

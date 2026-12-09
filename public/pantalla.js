@@ -43,6 +43,7 @@
     if (e.activa !== activa) {
       activa = e.activa;
       vistas = new Set();
+      cache.clear();
       $('tarjetas').replaceChildren();
       $('num').textContent = 'Pregunta ' + p.n;
       $('pregunta').textContent = p.texto;
@@ -58,38 +59,40 @@
 
     // Más nuevas primero. Solo se animan las que no estaban.
     // Los votos sin razón suman al contador, pero no ocupan tarjeta.
-    const lista = e.respuestas.filter((r) => r.texto).reverse();
+    lista = e.respuestas.filter((r) => r.texto).reverse();
     const ids = new Set(lista.map((r) => r.id));
-    const cont = $('tarjetas');
-    // Con muchas respuestas, tres columnas y letra algo menor para que quepan más.
-    cont.classList.toggle('densa', lista.length > 6);
-    const hijos = lista.map((r) => {
-      const existente = cont.querySelector('[data-id="' + r.id + '"]');
-      if (existente) { existente.style.animation = 'none'; return existente; }
+    for (const id of [...cache.keys()]) if (!ids.has(id)) cache.delete(id);
+    for (const r of lista) {
+      if (cache.has(r.id)) { cache.get(r.id).style.animation = 'none'; continue; }
       const t = tarjeta(r);
-      t.dataset.id = r.id;
       if (vistas.size === 0 && ids.size > 1) t.style.animation = 'none';
-      return t;
-    });
-    cont.replaceChildren(...hijos);
-    recortar();
+      cache.set(r.id, t);
+    }
+    acomodar();
     vistas = ids;
     $('vacio').classList.toggle('oculto', e.respuestas.length > 0);
   }
 
-  // Oculta las tarjetas que no caben completas (las más antiguas, al final).
-  // Se saca una a una la primera que no cabe, para que las siguientes ocupen su lugar sin dejar huecos.
-  function recortar() {
+  // Muro tipo masonry: cada tarjeta, de la más nueva a la más antigua, va a la columna
+  // más corta. Las que no caben completas no se muestran (la siguiente puede caber).
+  let lista = [];
+  const cache = new Map(); // id -> tarjeta, para no recrearlas ni repetir la animación
+  function acomodar() {
     const cont = $('tarjetas');
-    const limite = cont.getBoundingClientRect().bottom + 1;
-    for (const t of cont.children) t.style.display = '';
-    for (;;) {
-      const sobra = [...cont.children].find((t) => t.style.display !== 'none' && t.getBoundingClientRect().bottom > limite);
-      if (!sobra) break;
-      sobra.style.display = 'none';
+    const densa = lista.length > 6;
+    cont.classList.toggle('densa', densa);
+    const n = innerWidth < 900 ? 1 : densa ? 3 : 2;
+    const cols = Array.from({ length: n }, () => { const c = document.createElement('div'); c.className = 'col'; return c; });
+    cont.replaceChildren(...cols);
+    const alto = cont.clientHeight;
+    for (const r of lista) {
+      const t = cache.get(r.id);
+      const col = cols.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a));
+      col.appendChild(t);
+      if (col.offsetHeight > alto) t.remove();
     }
   }
-  window.addEventListener('resize', recortar);
+  window.addEventListener('resize', acomodar);
 
   const fuente = new EventSource('/eventos');
   fuente.onmessage = (ev) => pintar(JSON.parse(ev.data));
