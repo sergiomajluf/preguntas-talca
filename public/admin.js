@@ -37,8 +37,10 @@
 
     if (!urlEditada) $('url').value = e.urlPublica || '';
 
-    // Más nuevas primero, todas las preguntas.
-    $('respuestas').replaceChildren(...e.todas.slice().reverse().map((r) => {
+    // Con una pregunta activa, solo sus respuestas; en la portada, todas. Más nuevas primero.
+    const lista = e.activa === null ? e.todas : e.todas.filter((r) => r.p === e.activa);
+    $('titulo-respuestas').textContent = (e.activa === null ? 'Respuestas · todas las preguntas' : 'Respuestas · pregunta ' + (e.activa + 1)) + ' (' + lista.length + ')';
+    $('respuestas').replaceChildren(...lista.slice().reverse().map((r) => {
       const fila = el('div', 'resp' + (r.oculta ? ' oculta' : ''));
       const txt = el('div', 'txt');
       if (r.voto) txt.append(el('span', 'voto ' + r.voto, r.voto === 'si' ? 'SÍ' : 'NO'));

@@ -118,6 +118,7 @@ Si se cae la conexión del proyector, las respuestas siguen llegando a Render. A
 
 Durante la charla:
 - En `/admin`, toca una pregunta para activarla. Los celulares y la pantalla cambian solos.
+- La lista de respuestas del admin muestra solo las de la pregunta activa. Con «Ocultar pregunta (portada)» muestra todas.
 - «Ocultar pregunta (portada)» vuelve a la pantalla de bienvenida con el QR.
 - «Ocultar» saca una respuesta de la pantalla (y del contador SÍ / NO). «Mostrar» la devuelve.
 - «Borrar todo» limpia la pantalla, pero `respuestas.jsonl` conserva el historial.
