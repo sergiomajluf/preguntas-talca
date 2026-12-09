@@ -88,6 +88,6 @@
     actualizarBoton();
   });
 
-  const fuente = new EventSource('/eventos');
+  const fuente = new EventSource('/eventos?vista=celular');
   fuente.onmessage = (e) => pintar(JSON.parse(e.data));
 })();

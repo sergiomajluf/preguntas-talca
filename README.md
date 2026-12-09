@@ -48,7 +48,7 @@ Desde `/admin` activas la pregunta. En cada celular aparece con un campo de hast
 
 ### 3. Las respuestas aparecen en el proyector
 
-Tarjetas grandes, las más nuevas primero, legibles desde el fondo de la sala. Si no caben todas, se ven las más recientes completas.
+Tarjetas grandes, las más nuevas primero, legibles desde el fondo de la sala. Con más de 6 respuestas la pantalla pasa a tres columnas, y solo muestra las tarjetas que caben completas (entre 6 y 12, según el largo). El contador de la izquierda siempre muestra el total real.
 
 ![Proyector mostrando las respuestas de la pregunta 1](docs/img/pantalla-2-respuestas.png)
 
@@ -141,6 +141,14 @@ Sirve si no usas Render: publica el notebook en internet con una URL temporal.
    Te da una URL `https://algo.trycloudflare.com`, sin cuenta.
 3. Abre `/pantalla` **desde esa URL**. El QR apunta a la dirección desde donde abriste la pantalla. Si la abres en `localhost`, pega la URL del túnel en `/admin` → «URL pública del QR» (la pantalla muestra un aviso naranja hasta que lo hagas).
 4. **No reinicies el túnel durante la charla:** la URL cambia cada vez.
+
+## Salas grandes
+
+Probado con 150 celulares conectados y 600 respuestas (150 por pregunta, unas 8 por segundo):
+
+- Cada celular recibe solo la pregunta activa, no la lista de respuestas: unos pocos KB en toda la charla.
+- En las ráfagas, el servidor agrupa las actualizaciones de la pantalla y del admin (como máximo una cada 250 ms).
+- El admin carga las 600 respuestas en una décima de segundo, y el CSV las incluye todas.
 
 ## Datos y privacidad
 

@@ -36,7 +36,8 @@
     const p = e.pregunta;
     $('portada').classList.toggle('oculto', !!p);
     $('vivo').classList.toggle('oculto', !p);
-    $('total').textContent = p && e.respuestas.length ? e.respuestas.length + (e.respuestas.length === 1 ? ' respuesta' : ' respuestas') : '';
+    const n = e.cantidad || 0;
+    $('total').textContent = p && n ? n + (n === 1 ? ' respuesta' : ' respuestas') : '';
     if (!p) { activa = null; return; }
 
     if (e.activa !== activa) {
@@ -60,6 +61,8 @@
     const lista = e.respuestas.filter((r) => r.texto).reverse();
     const ids = new Set(lista.map((r) => r.id));
     const cont = $('tarjetas');
+    // Con muchas respuestas, tres columnas y letra algo menor para que quepan más.
+    cont.classList.toggle('densa', lista.length > 6);
     const hijos = lista.map((r) => {
       const existente = cont.querySelector('[data-id="' + r.id + '"]');
       if (existente) { existente.style.animation = 'none'; return existente; }
@@ -75,10 +78,16 @@
   }
 
   // Oculta las tarjetas que no caben completas (las más antiguas, al final).
+  // Se saca una a una la primera que no cabe, para que las siguientes ocupen su lugar sin dejar huecos.
   function recortar() {
     const cont = $('tarjetas');
-    const limite = cont.getBoundingClientRect().bottom;
-    for (const t of cont.children) t.style.visibility = t.getBoundingClientRect().bottom > limite + 1 ? 'hidden' : '';
+    const limite = cont.getBoundingClientRect().bottom + 1;
+    for (const t of cont.children) t.style.display = '';
+    for (;;) {
+      const sobra = [...cont.children].find((t) => t.style.display !== 'none' && t.getBoundingClientRect().bottom > limite);
+      if (!sobra) break;
+      sobra.style.display = 'none';
+    }
   }
   window.addEventListener('resize', recortar);
 

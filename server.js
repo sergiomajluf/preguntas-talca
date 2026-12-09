@@ -60,12 +60,21 @@ if (fs.existsSync(RUTA_ARCHIVO)) {
 // ── Server-Sent Events ──────────────────────────────────────────────────────
 const clientes = new Set(); // { res, admin }
 
-function vistaPublica() {
+// Lo mínimo para el celular de la audiencia: solo la pregunta activa, sin respuestas.
+function vistaCelular() {
   return {
     activa: estado.activa,
     pregunta: estado.activa === null ? null : { n: estado.activa + 1, ...PREGUNTAS[estado.activa] },
     total: PREGUNTAS.length,
-    respuestas: estado.respuestas.filter((r) => !r.oculta && r.p === estado.activa).slice(-60),
+  };
+}
+// Para el proyector: además, las últimas respuestas visibles y los totales.
+function vistaPublica() {
+  const visibles = estado.respuestas.filter((r) => !r.oculta && r.p === estado.activa);
+  return {
+    ...vistaCelular(),
+    respuestas: visibles.slice(-60),
+    cantidad: visibles.length,
     conteo: conteo(estado.activa),
     urlPublica: estado.urlPublica,
   };
@@ -78,10 +87,28 @@ function conteo(p) {
 function vistaAdmin() {
   return { ...vistaPublica(), todas: estado.respuestas, preguntas: PREGUNTAS, urlPublica: estado.urlPublica };
 }
+// En una ráfaga de respuestas, agrupa los envíos: como máximo uno cada 250 ms.
+// El celular solo recibe algo cuando cambia la pregunta activa.
+const INTERVALO_MS = 250;
+let pendiente = null, ultimoEnvioMs = 0, ultimoCelular = '';
 function difundir() {
+  if (pendiente) return;
+  const falta = Math.max(0, ultimoEnvioMs + INTERVALO_MS - Date.now());
+  pendiente = setTimeout(enviarATodos, falta);
+}
+function enviarATodos() {
+  pendiente = null;
+  ultimoEnvioMs = Date.now();
+  const cel = 'data: ' + JSON.stringify(vistaCelular()) + '\n\n';
   const pub = 'data: ' + JSON.stringify(vistaPublica()) + '\n\n';
   const adm = 'data: ' + JSON.stringify(vistaAdmin()) + '\n\n';
-  for (const c of clientes) c.res.write(c.admin ? adm : pub);
+  const celularCambio = cel !== ultimoCelular;
+  ultimoCelular = cel;
+  for (const c of clientes) {
+    if (c.vista === 'admin') c.res.write(adm);
+    else if (c.vista === 'pantalla') c.res.write(pub);
+    else if (celularCambio) c.res.write(cel);
+  }
 }
 setInterval(() => { for (const c of clientes) c.res.write(': ping\n\n'); }, 20000);
 
@@ -170,11 +197,13 @@ const servidor = http.createServer(async (req, res) => {
     if (req.method === 'GET' && /^\/(estilos\.css|[a-z]+\.js)$/.test(ruta)) return servirArchivo(res, ruta.slice(1));
 
     if (req.method === 'GET' && ruta === '/eventos') {
-      const admin = url.searchParams.has('k') && esAdmin(url);
+      const vista = url.searchParams.has('k') && esAdmin(url) ? 'admin'
+        : url.searchParams.get('vista') === 'celular' ? 'celular' : 'pantalla';
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       res.write('retry: 2000\n\n');
-      res.write('data: ' + JSON.stringify(admin ? vistaAdmin() : vistaPublica()) + '\n\n');
-      const c = { res, admin };
+      const inicial = vista === 'admin' ? vistaAdmin() : vista === 'celular' ? vistaCelular() : vistaPublica();
+      res.write('data: ' + JSON.stringify(inicial) + '\n\n');
+      const c = { res, vista };
       clientes.add(c);
       req.on('close', () => clientes.delete(c));
       return;

@@ -183,6 +183,27 @@ prueba('borrar todo limpia la pantalla pero conserva el archivo', async () => {
   assert.ok(fs.readFileSync(ARCHIVO, 'utf8').split('\n').filter((l) => l.includes('"respuesta"')).length >= 7);
 });
 
+prueba('el celular recibe solo la pregunta, sin la lista de respuestas', async () => {
+  await api('/api/admin/activar' + K, { p: 1 });
+  await api('/api/responder', { p: 1, texto: 'hola' }, { cookie: await cookieNueva() });
+  const d = await esperarEvento('/eventos?vista=celular', (x) => x.activa === 1);
+  assert.equal(d.pregunta.n, 2);
+  assert.equal(d.respuestas, undefined);
+  assert.equal(d.conteo, undefined);
+});
+
+prueba('con más de 60 respuestas, la pantalla muestra el total real', async () => {
+  await api('/api/admin/borrar' + K, {});
+  await api('/api/admin/activar' + K, { p: 3 });
+  for (let i = 0; i < 65; i++) {
+    const r = await api('/api/responder', { p: 3, texto: 'respuesta ' + i }, { cookie: await cookieNueva() });
+    assert.equal(r.status, 200);
+  }
+  const d = await esperarEvento('/eventos', (x) => x.cantidad === 65);
+  assert.equal(d.respuestas.length, 60, 'la lista se recorta, el total no');
+  assert.equal(d.respuestas.at(-1).texto, 'respuesta 64');
+});
+
 (async () => {
   await arrancar();
   let fallas = 0;
